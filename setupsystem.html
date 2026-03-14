@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>̅</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Segoe UI", system-ui, sans-serif;
+        }
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: #0067B8;
+            overflow: hidden;
+        }
+        .full-container {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        .title-bar {
+            background: #0078D7;
+            color: white;
+            padding: 10px 20px;
+            font-size: 14px;
+        }
+        .content-body {
+            flex: 1;
+            display: flex;
+            width: 100%;
+        }
+        .left-side {
+            width: 34%;
+            background: #005A9E;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+        }
+        .os-title {
+            font-size: 58px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .os-version {
+            font-size: 46px;
+            font-style: italic;
+            opacity: 0.92;
+        }
+        .right-side {
+            width: 66%;
+            background: white;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .step {
+            display: none;
+        }
+        .step.active {
+            display: block;
+        }
+        select {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0 16px 0;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 15px;
+        }
+        .btn {
+            background: #0078D7;
+            color: white;
+            border: none;
+            padding: 10px 22px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 16px;
+            font-size: 14px;
+        }
+        .btn:disabled {
+            background: #aaa;
+        }
+        .progress-bar-box {
+            width: 100%;
+            height: 30px;
+            background: #f6f6f6;
+            border: 1px solid #ccc;
+            margin: 20px 0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: #0078D7;
+            transition: width 0.2s ease;
+        }
+        .install-log {
+            height: 140px;
+            background: #f8f8f8;
+            border: 1px solid #ccc;
+            padding: 10px;
+            font-size: 12px;
+            color: #222;
+            overflow-y: auto;
+            line-height: 1.45;
+            white-space: pre-wrap;
+        }
+
+        @media (max-width:768px) {
+            .content-body {
+                flex-direction: column;
+            }
+            .left-side {
+                width: 100%;
+                height: 28%;
+                padding: 15px;
+            }
+            .right-side {
+                width: 100%;
+                height: 72%;
+                padding: 25px;
+            }
+            .os-title {
+                font-size: 36px;
+            }
+            .os-version {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="full-container">
+    <div class="title-bar">Remember OS 安装程序</div>
+    <div class="content-body">
+        <div class="left-side">
+            <div class="os-title">Remember OS</div>
+            <div class="os-version">V2.0</div>
+        </div>
+
+        <div class="right-side">
+            <div class="step active" id="step1">
+                <h2>选择语言和国家/地区</h2>
+                <br>
+                <label>语言</label>
+                <select id="lang">
+                    <option>中文(中国)</option>
+                    <option>English(US)</option>
+                    <option>日本語</option>
+                    <option>한국어</option>
+                </select>
+                <label>国家/地区</label>
+                <select id="area">
+                    <option>中国</option>
+                    <option>美国</option>
+                    <option>日本</option>
+                    <option>韩国</option>
+                </select>
+                <button class="btn" onclick="go(2)">下一步</button>
+            </div>
+
+            <div class="step" id="step2">
+                <h2>准备安装 Remember OS</h2>
+                <br>
+                <p>语言：<span id="showLang"></span></p>
+                <p>地区：<span id="showArea"></span></p>
+                <p>安装位置：/RememberOS/</p>
+                <br>
+                <button class="btn" onclick="go(1)">上一步</button>
+                <button class="btn" onclick="startCheck()">下一步</button>
+            </div>
+
+            <div class="step" id="step3">
+                <h2>正在检查系统文件...</h2>
+                <br>
+                <p>请稍候，正在验证核心组件</p>
+                <div class="progress-bar-box"><div class="progress-fill" id="checkBar"></div></div>
+                <div id="checkText">0% 完成</div>
+                <div class="install-log" id="checkLog"></div>
+                <button class="btn" disabled>检查中...</button>
+            </div>
+
+            <div class="step" id="step4">
+                <h2>正在安装 Remember OS…</h2>
+                <br>
+                <p>请不要关闭安装程序</p>
+                <div class="progress-bar-box"><div class="progress-fill" id="bar"></div></div>
+                <div id="percent">0%</div>
+                <div class="install-log" id="log"></div>
+                <button class="btn" disabled>安装中…</button>
+            </div>
+
+            <div class="step" id="step5">
+                <h2>安装已完成</h2>
+                <br>
+                <p>系统已成功部署到设备。</p>
+                <p>点击「启动系统」立即进入 Remember OS。</p>
+                <!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>安装完成</title>
+<style>
+    *{margin:0;padding:0;}
+    body{
+        background:#1e1e1e;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:100vh;
+    }
+    .btn{
+        padding:20px 50px;
+        font-size:20px;
+        background:#0078d7;
+        color:#fff;
+        border:none;
+        border-radius:6px;
+        cursor:pointer;
+    }
+</style>
+</head>
+<body>
+
+<button class="btn" onclick="start()">立即打开</button>
+
+<script>
+function start(){
+    window.location.href="Turn on the anime.html";
+}
+</script>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentStep = 1;
+let progress = 0;
+let checkProgress = 0;
+let installTimer, checkTimer;
+let logArray = [];
+let checkArray = [];
+
+const coreFiles = [
+    "boot.sys",
+    "kernel.core",
+    "desktop.html",
+    "safe-mode.html",
+    "rps-installer.js",
+    "system.ui"
+];
+
+function go(targetStep) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.getElementById('step' + targetStep).classList.add('active');
+    currentStep = targetStep;
+
+    if (targetStep === 2) {
+        document.getElementById('showLang').innerText = document.getElementById('lang').value;
+        document.getElementById('showArea').innerText = document.getElementById('area').value;
+    }
+}
+
+function addLog(text) {
+    logArray.push(text);
+    const logEl = document.getElementById('log');
+    logEl.textContent = logArray.join('\n');
+    logEl.scrollTop = logEl.scrollHeight;
+}
+
+function addCheckLog(text) {
+    checkArray.push(text);
+    const el = document.getElementById('checkLog');
+    el.textContent = checkArray.join('\n');
+    el.scrollTop = el.scrollHeight;
+}
+
+// 检查系统文件
+function startCheck() {
+    go(3);
+    checkProgress = 0;
+    checkTimer = setInterval(() => {
+        if (checkProgress < 100) {
+            checkProgress += 10;
+            let idx = Math.floor((checkProgress / 100) * coreFiles.length);
+            if (idx < coreFiles.length) {
+                addCheckLog("检查：" + coreFiles[idx]);
+            }
+        }
+        document.getElementById('checkBar').style.width = checkProgress + '%';
+        document.getElementById('checkText').innerText = Math.round(checkProgress) + '% 完成';
+
+        if (checkProgress >= 100) {
+            clearInterval(checkTimer);
+            addCheckLog("检查完成！部分文件不存在，开始下载...");
+            setTimeout(() => {
+                go(4);
+                startInstall();
+            }, 1000);
+        }
+    }, 400);
+}
+
+function startInstall() {
+    let speed;
+    progress = 0;
+    installTimer = setInterval(() => {
+        if (progress < 15) {
+            speed = 0.4;
+            addLog("正在下载缺失的系统文件...");
+        } else if (progress < 30) {
+            speed = 0.3;
+            addLog("正在创建系统根目录...");
+        } else if (progress < 45) {
+            speed = 0.25;
+            addLog("正在安装核心组件...");
+        } else if (progress < 60) {
+            speed = 0.2;
+            addLog("正在部署桌面环境...");
+        } else if (progress < 75) {
+            speed = 0.15;
+            addLog("正在注册 RPS 安装格式...");
+        } else if (progress < 88) {
+            speed = 0.1;
+            addLog("正在配置安全模式...");
+        } else if (progress < 100) {
+            speed = 0.05;
+            addLog("正在完成最终部署...");
+        }
+
+        progress += speed;
+        if (progress >= 100) {
+            progress = 100;
+            clearInterval(installTimer);
+            setTimeout(() => go(5), 1200);
+        }
+
+        document.getElementById('bar').style.width = progress + '%';
+        document.getElementById('percent').innerText = Math.round(progress) + '%';
+    }, 340);
+}
+
+function startSystem() {
+    localStorage.setItem('os_installed', 'yes');
+    location.href = 'index.html';
+}
+</script>
+</body>
+</html>
